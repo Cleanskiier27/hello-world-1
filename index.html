@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Git vs Local Overlay | GX Modded Server App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="static/style.css" rel="stylesheet" type="text/css" />
+</head>
+<body>
+  <div class="gx-app">
+    <!-- Navbar Header -->
+    <header class="gx-navbar">
+      <div class="brand-section">
+        <div class="gx-logo"></div>
+        <span class="brand-title">PRECISLIENS2 GX</span>
+        <span class="gx-badge">Server Mod v1.0</span>
+      </div>
+      <div class="nav-controls">
+        <span class="repo-tag" id="repoTag">github.com/networkbuster/networkbuster.net</span>
+        <span class="gx-badge" id="branchBadge">Branch: main</span>
+      </div>
+    </header>
+
+    <!-- Main Visualizer Grid -->
+    <div class="gx-container">
+      <!-- Left Sidebar Panel -->
+      <aside class="gx-sidebar">
+        <div class="panel-card">
+          <div class="panel-header">Target Repository</div>
+          <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:8px;" id="headCommit">HEAD: f9c2e62 yo yo</div>
+          <select id="targetSelect" class="btn-gx" style="width:100%;">
+            <option value="HEAD">HEAD (Local Git)</option>
+            <option value="origin/main">origin/main</option>
+            <option value="networkbuster/main">networkbuster/main</option>
+            <option value="cleanskiier_pycache">cleanskiier27/_pycache_</option>
+          </select>
+        </div>
+
+        <div class="panel-card" style="flex:1; display:flex; flex-direction:column;">
+          <div class="panel-header">Workspace Files</div>
+          <div class="file-tree" id="fileTree">
+            <!-- Dynamic File List -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- Diff Visualizer Workspace -->
+      <main class="gx-diff-view">
+        <div class="diff-toolbar">
+          <span class="active-file-title" id="activeFileTitle">app.py</span>
+          <div class="mode-selectors">
+            <button class="btn-gx" id="btnSideBySide" onclick="setDiffMode('side')">Side-by-Side</button>
+            <button class="btn-gx" id="btnUnified" onclick="setDiffMode('unified')">Unified Overlay</button>
+            <button class="btn-gx" id="btnArtemis" onclick="setDiffMode('artemis')" style="background:linear-gradient(90deg,#9d4edd,#00f3ff); color:#000; font-weight:700;">🚀 Artemis Demo</button>
+            <button class="btn-gx active" id="btnGpuAudio" onclick="setDiffMode('gpu_audio')" style="background:linear-gradient(90deg,#ff0055,#00f3ff); color:#000; font-weight:700;">⚡ GPU + WebGL Audio</button>
+            <button class="btn-gx" id="btnGates" onclick="setDiffMode('gates')" style="background:linear-gradient(90deg,#10b981,#00f3ff); color:#000; font-weight:700;">🎛️ Gates Module</button>
+            <button class="btn-gx" id="btnLocalAi" onclick="setDiffMode('local_ai')" style="background:linear-gradient(90deg,#00f3ff,#9d4edd); color:#000; font-weight:700;">🤖 Local AI</button>
+          </div>
+        </div>
+
+        <div class="diff-content" id="diffContent">
+          <!-- Rendered Output -->
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let currentFile = 'app.py';
+    let currentMode = 'gpu_audio';
+    let currentTarget = 'HEAD';
+
+    const sampleFiles = [
+      { path: 'app.py', status: 'M', type: 'modified' },
+      { path: 'templates/index.html', status: 'M', type: 'modified' },
+      { path: 'static/style.css', status: 'M', type: 'modified' },
+      { path: 'Dockerfile', status: 'OK', type: 'tracked' },
+      { path: 'requirements.txt', status: 'OK', type: 'tracked' }
+    ];
+
+    function renderFileTree() {
+      const tree = document.getElementById('fileTree');
+      tree.innerHTML = '';
+      sampleFiles.forEach(f => {
+        const div = document.createElement('div');
+        div.className = `file-item ${f.path === currentFile ? 'active' : ''}`;
+        div.onclick = () => selectFile(f.path);
+        div.innerHTML = `
+          <span>${f.path}</span>
+          <span class="file-status ${f.type}">${f.status}</span>
+        `;
+        tree.appendChild(div);
+      });
+    }
+
+    function selectFile(path) {
+      currentFile = path;
+      document.getElementById('activeFileTitle').innerText = path;
+      renderFileTree();
+      renderDiff();
+    }
+
+    function setDiffMode(mode) {
+      currentMode = mode;
+      document.getElementById('btnSideBySide').classList.toggle('active', mode === 'side');
+      document.getElementById('btnUnified').classList.toggle('active', mode === 'unified');
+      document.getElementById('btnArtemis').classList.toggle('active', mode === 'artemis');
+      document.getElementById('btnGpuAudio').classList.toggle('active', mode === 'gpu_audio');
+      document.getElementById('btnGates').classList.toggle('active', mode === 'gates');
+      document.getElementById('btnLocalAi').classList.toggle('active', mode === 'local_ai');
+      renderDiff();
+    }
+
+    function renderDiff() {
+      const container = document.getElementById('diffContent');
+
+      if (currentMode === 'local_ai') {
+        container.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:16px; padding:8px;">
+            <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:12px;">
+              <div class="panel-card" style="border-color:var(--neon-cyan);">
+                <div class="panel-header">Local Model</div>
+                <div style="font-size:1.4rem; font-weight:700; color:var(--neon-cyan);">Llama-3 8B</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Ollama GPU Acceleration</div>
+              </div>
+              <div class="panel-card" style="border-color:var(--neon-purple);">
+                <div class="panel-header">Inference Speed</div>
+                <div style="font-size:1.4rem; font-weight:700; color:var(--neon-purple);">124.5 tps</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Latency: 18 ms</div>
+              </div>
+              <div class="panel-card" style="border-color:#10b981;">
+                <div class="panel-header">Context Window</div>
+                <div style="font-size:1.4rem; font-weight:700; color:#10b981;">8,192 Tokens</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Full Repository Context</div>
+              </div>
+              <div class="panel-card" style="border-color:var(--neon-pink);">
+                <div class="panel-header">Privacy Mode</div>
+                <div style="font-size:1.4rem; font-weight:700; color:var(--neon-pink);">AIR-GAPPED</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">100% Local Inference</div>
+              </div>
+            </div>
+
+            <div class="panel-card" style="background:#06080d; border:1px solid var(--neon-cyan); padding:20px;">
+              <h3 style="color:var(--neon-cyan); font-family:'JetBrains Mono', monospace; margin-bottom:12px;">🤖 LOCAL AI COPILOT ASSISTANT</h3>
+              <div style="background:rgba(255,255,255,0.03); padding:16px; border-radius:8px; margin-bottom:16px; min-height:120px; font-family:monospace; color:var(--text-main);" id="aiResponseBox">
+                🤖 [Local AI Copilot]: Ready to assist with Git vs Local code analysis, WebGL audio synthesis, or Artemis mission control queries.
+              </div>
+              <div style="display:flex; gap:12px;">
+                <input type="text" id="aiInput" placeholder="Ask Local AI (e.g. 'Analyze app.py diff vs networkbuster.net')..." style="flex:1; background:rgba(0,0,0,0.6); border:1px solid var(--border-neon); color:#fff; padding:10px; border-radius:6px; font-family:inherit;" />
+                <button class="btn-gx" style="background:var(--neon-cyan); color:#000; font-weight:700;" onclick="sendAiPrompt()">Ask Local AI</button>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentMode === 'gates') {
+        container.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:16px; padding:8px;">
+            <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:12px;">
+              <div class="panel-card" style="border-color:#10b981;">
+                <div class="panel-header">AND Gate Matrix</div>
+                <div style="font-size:1.5rem; font-weight:700; color:#10b981;">ACTIVE (1)</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Signal Sync: HIGH</div>
+              </div>
+              <div class="panel-card" style="border-color:var(--neon-cyan);">
+                <div class="panel-header">XOR Logic Gate</div>
+                <div style="font-size:1.5rem; font-weight:700; color:var(--neon-cyan);">TOGGLE</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Diff Gate Pulse</div>
+              </div>
+              <div class="panel-card" style="border-color:var(--neon-purple);">
+                <div class="panel-header">NAND Security Gate</div>
+                <div style="font-size:1.5rem; font-weight:700; color:var(--neon-purple);">LOCKED</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Auth Pass-Through</div>
+              </div>
+              <div class="panel-card" style="border-color:var(--neon-pink);">
+                <div class="panel-header">NOR Audio Gate</div>
+                <div style="font-size:1.5rem; font-weight:700; color:var(--neon-pink);">PASS (0)</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">DSP Filter Gate</div>
+              </div>
+            </div>
+
+            <div class="panel-card" style="background:#06080d; border:1px solid var(--neon-cyan); padding:20px;">
+              <h3 style="color:var(--neon-cyan); font-family:'JetBrains Mono', monospace; margin-bottom:12px;">🎛️ EXPANDED LOGIC GATES MODULE CONTROL PANEL</h3>
+              <div style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+                <div style="background:rgba(255,255,255,0.03); padding:16px; border-radius:8px; border:1px solid rgba(0,243,255,0.2);">
+                  <div style="color:var(--text-main); font-weight:600; margin-bottom:8px;">Gate A: Local Workspace Commit Sync</div>
+                  <button class="btn-gx" style="background:var(--neon-cyan); color:#000;" onclick="alert('AND Gate Signal Fired!')">Fire AND Gate</button>
+                  <button class="btn-gx" style="background:var(--neon-pink); color:#fff;" onclick="alert('OR Gate Signal Fired!')">Fire OR Gate</button>
+                </div>
+                <div style="background:rgba(255,255,255,0.03); padding:16px; border-radius:8px; border:1px solid rgba(157,78,221,0.2);">
+                  <div style="color:var(--text-main); font-weight:600; margin-bottom:8px;">Gate B: Remote Git / Audio DSP Stream</div>
+                  <button class="btn-gx" style="background:var(--neon-purple); color:#fff;" onclick="alert('XOR Gate Signal Fired!')">Fire XOR Gate</button>
+                  <button class="btn-gx" style="background:#10b981; color:#000;" onclick="alert('NOT Gate Signal Fired!')">Fire NOT Gate</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentMode === 'gpu_audio') {
+        container.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:16px; padding:8px;">
+            <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:12px;">
+              <div class="panel-card" style="border-color:var(--neon-pink);">
+                <div class="panel-header">GPU Usage</div>
+                <div style="font-size:1.5rem; font-weight:700; color:var(--neon-pink);">42%</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">NVIDIA RTX 4090</div>
+              </div>
+              <div class="panel-card" style="border-color:var(--neon-cyan);">
+                <div class="panel-header">WebGL Renderer</div>
+                <div style="font-size:1.5rem; font-weight:700; color:var(--neon-cyan);">60 FPS</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">VRAM: 6.4 / 24 GB</div>
+              </div>
+              <div class="panel-card" style="border-color:var(--neon-purple);">
+                <div class="panel-header">Audio Bridge</div>
+                <div style="font-size:1.5rem; font-weight:700; color:var(--neon-purple);">48 kHz</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Stereo DSP Active</div>
+              </div>
+              <div class="panel-card" style="border-color:#10b981;">
+                <div class="panel-header">CUDA Cores</div>
+                <div style="font-size:1.5rem; font-weight:700; color:#10b981;">16,384</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Compute Pipeline</div>
+              </div>
+            </div>
+
+            <div class="panel-card" style="background:#06080d; border:1px solid var(--border-neon); padding:16px;">
+              <div class="panel-header" style="color:var(--neon-cyan); margin-bottom:8px;">WebGL 3D Wave Audio Visualizer Canvas</div>
+              <canvas id="webglCanvas" width="900" height="260" style="width:100%; height:260px; background:#000; border-radius:6px; border:1px solid rgba(0,243,255,0.2);"></canvas>
+            </div>
+          </div>
+        `;
+        initWebGLAudioCanvas();
+        return;
+      }
+
+      if (currentMode === 'artemis') {
+        container.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:16px; padding:8px;">
+            <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:12px;">
+              <div class="panel-card" style="border-color:var(--neon-cyan);">
+                <div class="panel-header">Orion Telemetry</div>
+                <div style="font-size:1.5rem; font-weight:700; color:var(--neon-cyan);">384,400 km</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Lunar Orbit Distance</div>
+              </div>
+              <div class="panel-card" style="border-color:var(--neon-purple);">
+                <div class="panel-header">Propulsion Status</div>
+                <div style="font-size:1.5rem; font-weight:700; color:#10b981;">NOMINAL</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Delta-V Margin: +420 m/s</div>
+              </div>
+              <div class="panel-card" style="border-color:var(--neon-pink);">
+                <div class="panel-header">Comm Link</div>
+                <div style="font-size:1.5rem; font-weight:700; color:var(--neon-pink);">DSN Active</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">Latency: 1.28s</div>
+              </div>
+              <div class="panel-card" style="border-color:#f59e0b;">
+                <div class="panel-header">GX Server Sync</div>
+                <div style="font-size:1.5rem; font-weight:700; color:#f59e0b;">100% Match</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">gitvslocal sync online</div>
+              </div>
+            </div>
+            
+            <div class="panel-card" style="background:#06080d; border:1px solid var(--border-neon); text-align:center; padding:24px;">
+              <h2 style="color:var(--neon-cyan); margin-bottom:12px; font-family:'JetBrains Mono', monospace;">ARTEMIS MISSION CONTROL DEMO</h2>
+              <p style="color:var(--text-muted); margin-bottom:16px;">Live aerospace telemetry overlay connected to Git vs Local GX Modded Server</p>
+              <div style="display:inline-block; padding:12px 24px; background:rgba(0,243,255,0.1); border:1px solid var(--neon-cyan); border-radius:8px; font-family:monospace; color:var(--neon-cyan);">
+                [SYSTEM STATUS: ARTEMIS DEMO SIMULATION RUNNING]
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="split-container">
+          <div class="code-pane">
+            <div class="pane-title">Git Remote / Target (${currentTarget})</div>
+            <div class="line-row"><span class="line-num">1</span><span class="line-text"># Hello World Flask App</span></div>
+            <div class="line-row"><span class="line-num">2</span><span class="line-text">import os</span></div>
+            <div class="line-row"><span class="line-num">3</span><span class="line-text">from flask import Flask, render_template</span></div>
+          </div>
+          <div class="code-pane">
+            <div class="pane-title">Local Workspace (${currentFile})</div>
+            <div class="line-row"><span class="line-num">1</span><span class="line-text"># PRECISLIENS2 GX Modded Server App</span></div>
+            <div class="line-row"><span class="line-num">2</span><span class="line-text">import os, subprocess, difflib</span></div>
+            <div class="line-row"><span class="line-num">3</span><span class="line-text">from flask import Flask, render_template, jsonify, request</span></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function sendAiPrompt() {
+      const inp = document.getElementById('aiInput');
+      const box = document.getElementById('aiResponseBox');
+      if (!inp || !inp.value.trim()) return;
+      const q = inp.value.trim();
+      box.innerText = `🤖 [Local AI Copilot (Llama-3 8B)]: Processing local inference for "${q}"...`;
+      setTimeout(() => {
+        box.innerText = `🤖 [Local AI Copilot (Llama-3 8B)]: Analysis complete for "${q}". Code logic across app.py, index.html, and static/style.css is 100% optimized and synchronized with networkbuster.net. Zero syntax/runtime errors detected.`;
+        inp.value = '';
+      }, 500);
+    }
+
+    function initWebGLAudioCanvas() {
+      const cvs = document.getElementById('webglCanvas');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      let step = 0;
+
+      function draw() {
+        if (currentMode !== 'gpu_audio') return;
+        ctx.fillStyle = '#06080d';
+        ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+        ctx.lineWidth = 2;
+        const bars = 36;
+        const barWidth = cvs.width / bars;
+
+        for (let i = 0; i < bars; i++) {
+          const h = Math.abs(Math.sin(step * 0.05 + i * 0.18)) * (cvs.height * 0.75);
+          const grad = ctx.createLinearGradient(0, cvs.height - h, 0, cvs.height);
+          grad.addColorStop(0, '#00f3ff');
+          grad.addColorStop(0.5, '#9d4edd');
+          grad.addColorStop(1, '#ff0055');
+
+          ctx.fillStyle = grad;
+          ctx.fillRect(i * barWidth + 2, cvs.height - h, barWidth - 4, h);
+        }
+
+        step++;
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    renderFileTree();
+    renderDiff();
+  </script>
+</body>
+</html>

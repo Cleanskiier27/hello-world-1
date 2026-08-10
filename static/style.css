@@ -1,138 +1,287 @@
+:root {
+  --bg-main: #0b0e14;
+  --bg-card: rgba(18, 24, 38, 0.75);
+  --bg-glass: rgba(22, 30, 48, 0.6);
+  --border-neon: rgba(0, 243, 255, 0.3);
+  --neon-cyan: #00f3ff;
+  --neon-pink: #ff0055;
+  --neon-purple: #9d4edd;
+  --text-main: #e2e8f0;
+  --text-muted: #94a3b8;
+  --diff-add-bg: rgba(16, 185, 129, 0.15);
+  --diff-add-border: #10b981;
+  --diff-del-bg: rgba(239, 68, 68, 0.15);
+  --diff-del-border: #ef4444;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
 body {
-	font-family: 'Roboto', sans-serif;
-	font-display: fallback;
-	background: url('cloud_bg.svg');
-	background-size: cover;
-	background-position: center;
-	line-height: 1.6;
- }
-
-h1 {
-	font-size: 24px;
-	font-weight: bold;
-	margin-bottom: 0px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-main);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(0, 243, 255, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(255, 0, 85, 0.08) 0%, transparent 40%),
+    linear-gradient(to bottom, rgba(11, 14, 20, 0.95), rgba(11, 14, 20, 0.98));
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 
-h2 {
-	font-size: 18px;
-	font-weight: normal;
-	margin-top: 4px;
+.gx-app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
 }
 
-h3 {
-	font-size: 20px;
-	margin-bottom: 0px;
+/* Header Navbar */
+.gx-navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-neon);
+  box-shadow: 0 4px 20px rgba(0, 243, 255, 0.1);
 }
 
-em {
-	font-weight: 600;
-	font-style: normal;
+.brand-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-.next {
-    font-size: 15px;
-	margin-top: 8px;
-	margin-bottom: 8px;
+.gx-logo {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-pink));
+  border-radius: 6px;
+  box-shadow: 0 0 12px var(--neon-cyan);
 }
 
-.container {
-	max-width: 700px;
-	margin-left: auto;
-	margin-right: auto;
-} 
-
-.hero {
-	margin-top: 172px;
+.brand-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, #ffffff, var(--neon-cyan));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 0.5px;
 }
 
-.hero .logo {
-	width: 140px;
-	float: left;
-	margin-right: 32px;
+.gx-badge {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: rgba(255, 0, 85, 0.2);
+  color: var(--neon-pink);
+  border: 1px solid var(--neon-pink);
+  text-transform: uppercase;
+  font-weight: 600;
 }
 
-.hero .message {
-	font-size: 15px;
-	text-align: center;
-	margin-bottom: 24px;
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
-.details {
-	clear: both;
-	height: 400px;
-	line-height: 1.8;
+.repo-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--neon-cyan);
+  background: rgba(0, 243, 255, 0.08);
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 243, 255, 0.2);
 }
 
-.callout {
-	font-size: 14px;
-	color: #1967D2;
-	font-weight: 600;
-	padding: 16px 24px 16px 40px;
-	background: url('lightbulb_icon.svg') #E8F0FE ;
-	background-position: 16px 16px;
-	background-repeat: no-repeat;
-	line-height: 1.6;
+/* Main Layout */
+.gx-container {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  flex: 1;
+  overflow: hidden;
 }
 
-code {
-	font-family: 'Roboto Mono', Courier, monospace;
-	color: #A30038;
-	background-color: #F8F8F8;
-	border: 1px solid #DDD;
-	border-radius: 2px;
-	padding: 0 6px;
-	font-weight: 500;
+/* Sidebar */
+.gx-sidebar {
+  background: var(--bg-card);
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 20px;
 }
 
-.cta {
-	padding-bottom: 52px;
+.panel-card {
+  background: var(--bg-glass);
+  border-radius: 8px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.cta a {
-	color: white;
-	text-decoration: none;
-	background-color: rgb(14, 101, 241);
-	padding: 8px 12px;
-	margin: 8px;
-	min-height: 36px;
-	border-radius: 2px;
-	font-weight: 600;
+.panel-header {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
 }
 
-.cta a:hover {
-    background-color: rgb(66, 133, 244, 0.9);
+.file-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 400px;
+  overflow-y: auto;
 }
 
-@media (max-width: 600px) {
-    .hero .logo {
-        float: initial;
-        display: block;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-	.container {
-        margin-top: 0;
-	}
-
-    .hero {
-        margin-top: 0;
-        margin-bottom: 24px;
-	}
-}
-@media (prefers-color-scheme: dark) {
-    body {
-        background: black url('dark_bg.svg');
-        color:white;
-    }
-	a {
-		color: #8AB4F8;
-	}
-	a:visited {
-		color: #b48af8;
-	}
-	.cta a {
-		color: white;
-	}
+.file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
 }
 
+.file-item:hover {
+  background: rgba(0, 243, 255, 0.1);
+  border-color: rgba(0, 243, 255, 0.3);
+}
+
+.file-item.active {
+  background: rgba(0, 243, 255, 0.18);
+  border-color: var(--neon-cyan);
+  color: #fff;
+  box-shadow: 0 0 10px rgba(0, 243, 255, 0.2);
+}
+
+.file-status {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.file-status.modified { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+.file-status.untracked { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+.file-status.tracked { background: rgba(148, 163, 184, 0.1); color: var(--text-muted); }
+
+/* Main Diff Area */
+.gx-diff-view {
+  display: flex;
+  flex-direction: column;
+  background: rgba(11, 14, 20, 0.7);
+  overflow: hidden;
+}
+
+.diff-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--bg-card);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.active-file-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.95rem;
+  color: var(--neon-cyan);
+}
+
+.mode-selectors {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-gx {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-main);
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-gx:hover, .btn-gx.active {
+  background: var(--neon-cyan);
+  color: #000;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+}
+
+/* Code Diff Canvas */
+.diff-content {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.split-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  height: 100%;
+}
+
+.code-pane {
+  background: #06080d;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: auto;
+}
+
+.pane-title {
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.line-row {
+  display: flex;
+  white-space: pre;
+}
+
+.line-num {
+  width: 45px;
+  color: #475569;
+  text-align: right;
+  padding-right: 12px;
+  user-select: none;
+  background: rgba(255, 255, 255, 0.01);
+}
+
+.line-text {
+  padding-left: 8px;
+  flex: 1;
+}
+
+.line-row.added {
+  background: var(--diff-add-bg);
+  border-left: 3px solid var(--diff-add-border);
+}
+
+.line-row.deleted {
+  background: var(--diff-del-bg);
+  border-left: 3px solid var(--diff-del-border);
+}
